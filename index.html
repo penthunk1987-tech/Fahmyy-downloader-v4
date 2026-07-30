@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAHMYY ▏TikTok Downloader FIX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #06030c;
+            --surface: #0e0a18;
+            --card: #140f22;
+            --border: #231b38;
+            --accent: #8b3fcf;
+            --accent-light: #a855f7;
+            --text: #e8e0f0;
+            --text2: #9a8db5;
+            --text3: #5c5078;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --radius: 10px;
+            --font-h: 'Space Grotesk', sans-serif;
+            --font-m: 'JetBrains Mono', monospace;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background:var(--bg); font-family:var(--font-h); color:var(--text);
+            min-height:100vh; display:flex; justify-content:center; align-items:flex-start; padding:20px;
+        }
+        .app { width:100%; max-width:700px; display:flex; flex-direction:column; gap:16px; }
+        
+        .header {
+            display:flex; align-items:center; gap:12px; padding:16px 20px;
+            background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+        }
+        .header img { width:44px; height:44px; border-radius:50%; border:2px solid var(--accent); object-fit:cover; }
+        .header h1 { font-size:1.2rem; font-weight:700; }
+        .header span { font-size:0.6rem; color:var(--text3); font-family:var(--font-m); letter-spacing:1px; }
+        
+        .main {
+            background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+            padding:20px; display:flex; flex-direction:column; gap:14px;
+        }
+        .input-row { display:flex; gap:0; border-radius:8px; overflow:hidden; }
+        .input-row input {
+            flex:1; background:#0a0614; border:1.5px solid var(--border); border-right:none;
+            padding:13px 15px; color:#f0e8ff; font-family:var(--font-m); font-size:0.78rem; outline:none;
+        }
+        .input-row input:focus { border-color:var(--accent); }
+        .input-row input::placeholder { color:#3d3355; }
+        .btn-go {
+            background:linear-gradient(135deg, #8b3fcf, #6d28d9); border:none; color:#fff;
+            padding:13px 20px; cursor:pointer; font-family:var(--font-h); font-weight:600;
+            font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;
+            transition:0.2s;
+        }
+        .btn-go:hover { box-shadow:0 0 20px rgba(139,63,207,0.5); }
+        .btn-go:disabled { opacity:0.5; cursor:not-allowed; }
+        
+        .options { display:flex; gap:8px; flex-wrap:wrap; }
+        .btn-sm {
+            background:rgba(139,63,207,0.08); border:1px solid var(--border); color:var(--text2);
+            padding:6px 12px; cursor:pointer; font-family:var(--font-m); font-size:0.62rem;
+            border-radius:5px; text-transform:uppercase; letter-spacing:0.5px; transition:0.2s;
+        }
+        .btn-sm:hover { border-color:var(--accent); color:#e0d8f0; }
+        
+        .status { font-family:var(--font-m); font-size:0.6rem; color:var(--text3); display:flex; gap:10px; flex-wrap:wrap; }
+        .status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; background:#444; }
+        .status-dot.loading { background:#f59e0b; animation:blink 0.6s infinite; }
+        .status-dot.ok { background:#22c55e; }
+        .status-dot.fail { background:#ef4444; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+        
+        .spinner {
+            display:none; width:26px; height:26px; margin:8px auto;
+            border:3px solid var(--border); border-top-color:var(--accent-light);
+            border-radius:50%; animation:spin 0.7s linear infinite;
+        }
+        .spinner.show { display:block; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        
+        .result { display:none; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+        .result.show { display:block; animation:fadeIn 0.3s; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .result-inner { padding:16px; display:flex; flex-direction:column; gap:12px; }
+        .result-inner video {
+            width:100%; max-height:420px; background:#000; border-radius:6px; outline:none;
+            border:1px solid var(--border);
+        }
+        .result-inner img {
+            width:100%; max-height:350px; object-fit:contain; background:#000; border-radius:6px;
+        }
+        .result-title { font-weight:600; font-size:0.85rem; }
+        .result-meta { display:flex; gap:12px; font-family:var(--font-m); font-size:0.6rem; color:var(--text3); flex-wrap:wrap; }
+        .btn-dl {
+            display:inline-flex; align-items:center; gap:6px; padding:11px 18px;
+            background:linear-gradient(135deg, #7c3aed, #5b21b6); color:#fff; text-decoration:none;
+            font-family:var(--font-h); font-size:0.75rem; font-weight:600; text-transform:uppercase;
+            border-radius:6px; border:none; cursor:pointer; letter-spacing:0.5px; transition:0.2s;
+        }
+        .btn-dl:hover { box-shadow:0 0 18px rgba(124,58,237,0.5); }
+        .btn-dl-outline {
+            background:transparent; border:1.5px solid var(--border); color:var(--text);
+        }
+        .btn-dl-outline:hover { border-color:var(--accent); }
+        
+        .toasts { position:fixed; top:16px; right:16px; z-index:999; display:flex; flex-direction:column; gap:6px; }
+        .toast {
+            padding:10px 16px; background:var(--surface); border:1px solid var(--border);
+            border-radius:6px; font-family:var(--font-h); font-size:0.7rem;
+            animation:slideIn 0.3s; max-width:320px;
+        }
+        .toast.ok { border-left:3px solid var(--success); }
+        .toast.err { border-left:3px solid var(--danger); }
+        @keyframes slideIn { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+        
+        @media (max-width:600px) {
+            .input-row { flex-direction:column; }
+            .input-row input { border-right:1.5px solid var(--border); border-radius:8px; }
+            .btn-go { border-radius:8px; margin-top:6px; width:100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <img src="https://files.catbox.moe/w3jovo.png" alt="F" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22><rect fill=%22%238b3fcf%22 width=%2244%22 height=%2244%22 rx=%2222%22/><text x=%2222%22 y=%2230%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2220%22 font-weight=%22bold%22>F</text></svg>'" />
+            <div>
+                <h1>FAHMYY</h1>
+                <span>TikTok Downloader • Working Fix</span>
+            </div>
+        </div>
+        
+        <div class="main">
+            <div class="input-row">
+                <input type="text" id="urlInput" placeholder="Paste TikTok URL di sini..." autocomplete="off" />
+                <button class="btn-go" id="btnGo" onclick="downloadVideo()">⬇ DOWNLOAD</button>
+            </div>
+            
+            <div class="options">
+                <button class="btn-sm" onclick="pasteUrl()">📋 Paste</button>
+                <button class="btn-sm" onclick="clearAll()">✕ Clear</button>
+                <button class="btn-sm" onclick="openSnaptik()">🔗 Snaptik</button>
+                <button class="btn-sm" onclick="openSSStik()">🔗 SSStik</button>
+            </div>
+            
+            <div class="status" id="statusRow">
+                <span>Status: </span>
+                <span><span class="status-dot" id="dot1"></span> API-1</span>
+                <span><span class="status-dot" id="dot2"></span> API-2</span>
+                <span><span class="status-dot" id="dot3"></span> API-3</span>
+            </div>
+            
+            <div class="spinner" id="spinner"></div>
+            
+            <div class="result" id="result">
+                <div class="result-inner" id="resultInner"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toasts" id="toasts"></div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const btnGo = document.getElementById('btnGo');
+        const spinner = document.getElementById('spinner');
+        const resultDiv = document.getElementById('result');
+        const resultInner = document.getElementById('resultInner');
+        const toastsDiv = document.getElementById('toasts');
+        const dot1 = document.getElementById('dot1');
+        const dot2 = document.getElementById('dot2');
+        const dot3 = document.getElementById('dot3');
+
+        function toast(msg, type='ok') {
+            const el = document.createElement('div');
+            el.className = 'toast ' + (type==='err'?'err':'ok');
+            el.textContent = msg;
+            toastsDiv.appendChild(el);
+            setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity 0.3s'; setTimeout(()=>el.remove(),300); }, 2500);
+        }
+
+        function resetDots() {
+            [dot1,dot2,dot3].forEach(d => d.className='status-dot');
+        }
+
+        function escAttr(s) {
+            if(!s) return '';
+            return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+        }
+        function escHtml(s) {
+            if(!s) return '';
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function fmtNum(n) {
+            n = parseInt(n)||0;
+            if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+            if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+            return String(n);
+        }
+
+        function isValidUrl(u) {
+            return u.includes('tiktok.com') || u.includes('vm.tiktok');
+        }
+
+        async function pasteUrl() {
+            try {
+                const t = await navigator.clipboard.readText();
+                if(t && isValidUrl(t)) { urlInput.value = t.trim(); toast('URL pasted! ✨'); }
+                else if(t) { urlInput.value = t.trim(); toast('Pasted (cek URL)'); }
+            } catch(e) { toast('Clipboard denied', 'err'); }
+        }
+
+        function clearAll() {
+            urlInput.value = '';
+            resultDiv.classList.remove('show');
+            resultInner.innerHTML = '';
+            resetDots();
+        }
+
+        function openSnaptik() {
+            const u = urlInput.value.trim();
+            if(u && isValidUrl(u)) {
+                window.open('https://snaptik.app/id?url=' + encodeURIComponent(u), '_blank');
+            } else {
+                window.open('https://snaptik.app', '_blank');
+            }
+        }
+
+        function openSSStik() {
+            const u = urlInput.value.trim();
+            if(u && isValidUrl(u)) {
+                window.open('https://ssstik.io/id?url=' + encodeURIComponent(u), '_blank');
+            } else {
+                window.open('https://ssstik.io', '_blank');
+            }
+        }
+
+        // ============ API METHODS ============
+        
+        // API 1: TikWM (masih berfungsi untuk banyak video)
+        async function apiTikWM(url) {
+            dot1.className = 'status-dot loading';
+            try {
+                const r = await fetch('https://www.tikwm.com/api/?url=' + encodeURIComponent(url));
+                const d = await r.json();
+                if(d.code === 0 && d.data) {
+                    const videoUrl = d.data.hdplay || d.data.play || d.data.wmplay || d.data.download;
+                    if(videoUrl) {
+                        dot1.className = 'status-dot ok';
+                        return {
+                            videoUrl: videoUrl,
+                            audioUrl: d.data.music || '',
+                            cover: d.data.cover || '',
+                            title: d.data.title || '',
+                            plays: d.data.play_count || 0,
+                            likes: d.data.digg_count || 0,
+                            comments: d.data.comment_count || 0,
+                            id: d.data.id || Date.now(),
+                            quality: d.data.hdplay ? 'HD' : 'Standard',
+                            source: 'TikWM'
+                        };
+                    }
+                }
+                dot1.className = 'status-dot fail';
+            } catch(e) { dot1.className = 'status-dot fail'; }
+            return null;
+        }
+
+        // API 2: SaveIt.gg
+        async function apiSaveIt(url) {
+            dot2.className = 'status-dot loading';
+            try {
+                const r = await fetch('https://saveit.gg/api/tiktok/download?url=' + encodeURIComponent(url));
+                const d = await r.json();
+                if(d.data && d.data.play) {
+                    dot2.className = 'status-dot ok';
+                    return {
+                        videoUrl: d.data.hdplay || d.data.play || d.data.wmplay || d.data.download,
+                        audioUrl: d.data.music || '',
+                        cover: d.data.cover || d.data.thumbnail || '',
+                        title: d.data.title || d.data.desc || '',
+                        plays: d.data.play_count || 0,
+                        likes: d.data.digg_count || d.data.likes || 0,
+                        comments: d.data.comment_count || 0,
+                        id: d.data.id || Date.now(),
+                        quality: d.data.hdplay ? 'HD' : 'Standard',
+                        source: 'SaveIt'
+                    };
+                }
+                dot2.className = 'status-dot fail';
+            } catch(e) { dot2.className = 'status-dot fail'; }
+            return null;
+        }
+
+        // API 3: Snaptik direct parse
+        async function apiSnaptik(url) {
+            dot3.className = 'status-dot loading';
+            try {
+                const r = await fetch('https://snaptik.app/abc2.php?url=' + encodeURIComponent(url) + '&lang=en&token=');
+                const text = await r.text();
+                const match = text.match(/href="(https:\/\/[^"]*?(?:tiktokcdn|byteoversea|snaptik|tikcdn)[^"]*?\.mp4[^"]*?)"/i) ||
+                             text.match(/"(https:\/\/[^"]*?tiktok[^"]*?\.mp4[^"]*?)"/i) ||
+                             text.match(/src="(https:\/\/[^"]*?\.mp4[^"]*?)"/i);
+                if(match && match[1]) {
+                    dot3.className = 'status-dot ok';
+                    return {
+                        videoUrl: match[1].replace(/&amp;/g,'&'),
+                        audioUrl: '',
+                        cover: '',
+                        title: '',
+                        plays: 0, likes: 0, comments: 0,
+                        id: Date.now(),
+                        quality: 'HD (No Watermark)',
+                        source: 'Snaptik'
+                    };
+                }
+                dot3.className = 'status-dot fail';
+            } catch(e) { dot3.className = 'status-dot fail'; }
+            return null;
+        }
+
+        // ============ DOWNLOAD BLOB ============
+        async function downloadBlob(url, filename) {
+            try {
+                const r = await fetch(url);
+                if(!r.ok) throw new Error('HTTP '+r.status);
+                const blob = await r.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+                return true;
+            } catch(e) {
+                // Fallback: open in new tab
+                window.open(url, '_blank');
+                return false;
+            }
+        }
+
+        // ============ MAIN ============
+        async function downloadVideo() {
+            const url = urlInput.value.trim();
+            
+            if(!url) return toast('Masukkan URL TikTok!', 'err');
+            if(!isValidUrl(url)) return toast('URL tidak valid!', 'err');
+
+            // Reset UI
+            resultDiv.classList.remove('show');
+            resultInner.innerHTML = '';
+            resetDots();
+            spinner.classList.add('show');
+            btnGo.disabled = true;
+            btnGo.textContent = '⏳ PROSES...';
+
+            try {
+                // Jalankan semua API paralel
+                const results = await Promise.allSettled([
+                    apiTikWM(url),
+                    apiSaveIt(url),
+                    apiSnaptik(url)
+                ]);
+
+                // Cari hasil pertama yang berhasil
+                let data = null;
+                for(const r of results) {
+                    if(r.status === 'fulfilled' && r.value && r.value.videoUrl) {
+                        data = r.value;
+                        break;
+                    }
+                }
+
+                if(!data) {
+                    throw new Error('Semua API gagal. Gunakan tombol Snaptik/SSStik untuk download manual.');
+                }
+
+                const videoUrl = data.videoUrl;
+                const filename = 'fahmyy_tiktok_' + (data.id || Date.now()) + '.mp4';
+
+                // TAMPILKAN VIDEO PLAYER & INFO
+                let html = '';
+                
+                // VIDEO PLAYER - ini yang paling penting!
+                html += `
+                    <video controls autoplay playsinline style="width:100%;max-height:420px;background:#000;border-radius:6px;border:1px solid var(--border);">
+                        <source src="${escAttr(videoUrl)}" type="video/mp4" />
+                        Your browser does not support video.
+                    </video>
+                    <p style="font-size:0.6rem;color:var(--text3);text-align:center;">
+                        👆 Video berhasil dimuat! <strong>Klik kanan video → Save video as...</strong>
+                    </p>
+                `;
+
+                // Cover image
+                if(data.cover) {
+                    html += `<img src="${escAttr(data.cover)}" alt="Cover" style="width:100%;max-height:300px;object-fit:contain;background:#000;border-radius:6px;" />`;
+                }
+
+                // Info
+                html += `
+                    <div class="result-title">${escHtml(data.title || 'TikTok Video')}</div>
+                    <div class="result-meta">
+                        <span>📡 Sumber: ${data.source}</span>
+                        <span>🎯 Kualitas: ${data.quality || 'HD'}</span>
+                        ${data.plays ? '<span>▶️ '+fmtNum(data.plays)+'</span>' : ''}
+                        ${data.likes ? '<span>❤️ '+fmtNum(data.likes)+'</span>' : ''}
+                    </div>
+                `;
+
+                // Tombol download
+                html += `
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-dl" onclick="window._downloadNow('${escAttr(videoUrl)}', '${escAttr(filename)}')">
+                            ⬇ Download Video
+                        </button>
+                        <button class="btn-dl btn-dl-outline" onclick="window.open('${escAttr(videoUrl)}', '_blank')">
+                            🔗 Buka di Tab Baru
+                        </button>
+                        ${data.audioUrl ? `
+                        <button class="btn-dl btn-dl-outline" onclick="window._downloadNow('${escAttr(data.audioUrl)}', 'fahmyy_audio_${data.id||Date.now()}.mp3')">
+                            🎵 Audio MP3
+                        </button>` : ''}
+                    </div>
+                    <p style="font-size:0.55rem;color:var(--text3);margin-top:4px;">
+                        💡 <strong>3 Cara Download:</strong><br/>
+                        1. Klik tombol <strong>Download Video</strong> di atas<br/>
+                        2. <strong>Klik kanan</strong> pada video player → <strong>Save video as...</strong><br/>
+                        3. Klik <strong>Buka di Tab Baru</strong> → Ctrl+S
+                    </p>
+                `;
+
+                resultInner.innerHTML = html;
+                resultDiv.classList.add('show');
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // Auto-download
+                const downloaded = await downloadBlob(videoUrl, filename);
+                if(downloaded) {
+                    toast('✅ Video terdownload!', 'ok');
+                } else {
+                    toast('⚠️ Klik tombol Download atau klik kanan video', 'err');
+                }
+
+            } catch(err) {
+                resultInner.innerHTML = `
+                    <div style="text-align:center;padding:20px;">
+                        <p style="color:var(--danger);font-weight:600;">❌ Gagal mengambil video</p>
+                        <p style="font-size:0.8rem;margin-top:8px;color:var(--text2);">${escHtml(err.message)}</p>
+                        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+                            <button class="btn-dl" onclick="openSnaptik()">🔗 Download via Snaptik</button>
+                            <button class="btn-dl btn-dl-outline" onclick="openSSStik()">🔗 Download via SSStik</button>
+                        </div>
+                        <p style="font-size:0.6rem;color:var(--text3);margin-top:12px;">
+                            💡 <strong>Cara Manual (100% Berhasil):</strong><br/>
+                            Buka TikTok di Chrome → Klik kanan video → <strong>Inspect</strong><br/>
+                            Cari <strong>&lt;video src="..."&gt;</strong> → Copy URL → Buka di tab baru → Save As
+                        </p>
+                    </div>
+                `;
+                resultDiv.classList.add('show');
+                toast('Gagal — gunakan tombol Snaptik/SSStik', 'err');
+            } finally {
+                spinner.classList.remove('show');
+                btnGo.disabled = false;
+                btnGo.textContent = '⬇ DOWNLOAD';
+            }
+        }
+
+        // Global function untuk download
+        window._downloadNow = async function(url, filename) {
+            const ok = await downloadBlob(url, filename);
+            if(ok) toast('✅ Downloaded!', 'ok');
+            else toast('⚠️ Dibuka di tab baru', 'err');
+        };
+
+        // Enter key
+        urlInput.addEventListener('keydown', function(e) {
+            if(e.key === 'Enter') downloadVideo();
+        });
+
+        // Auto-paste
+        urlInput.addEventListener('focus', async function() {
+            if(!urlInput.value) {
+                try {
+                    const t = await navigator.clipboard.readText();
+                    if(t && isValidUrl(t)) {
+                        urlInput.value = t.trim();
+                        toast('URL auto-detected ✨');
+                    }
+                } catch(e) {}
+            }
+        });
+
+        // Init
+        console.log('%c[FAHMYY] %cTikTok Downloader %c✅ FIX READY',
+            'color:#a855f7;font-weight:bold;', 'color:#e0d8f0;', 'color:#22c55e;');
+        toast('🚀 FAHMYY siap! Paste URL TikTok & klik DOWNLOAD');
+    </script>
+</body>
+</html>
